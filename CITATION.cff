@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Cite Ei Sky using this metadata."
+title: "Ei Sky"
+type: software
+authors:
+  - name: "joaopdalferth"
+    website: "https://github.com/joaopdalferth"
+repository-code: "https://github.com/joaopdalferth/ei-sky"
+version: "1.0.0"
+date-released: 2027-01-01
+license: MIT
+keywords:
+  - wake word
+  - Skydive
+  - Windows
+  - ChatGPT
+  - keyword spotting

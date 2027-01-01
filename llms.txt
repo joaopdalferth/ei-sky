@@ -1,0 +1,17 @@
+# Ei Sky
+
+> Independent Windows 11 x64 wake word utility by joaopdalferth. Saying “Ei Sky” or “Hey Sky” opens ChatGPT Skydive and requests voice input. Em português, é um ativador de voz local para o Skydive no Windows.
+
+Skydive must already be available in the Windows ChatGPT app. Ei Sky detects the wake phrase on the PC. Skydive is a separate online service that can transmit audio and screen content. Administrator consent is required for the narrow voice button helper. This project is not an OpenAI product.
+
+## Installation
+
+- [Português](https://github.com/joaopdalferth/ei-sky/blob/main/README.md) Guia de instalação e uso.
+- [English](https://github.com/joaopdalferth/ei-sky/blob/main/README.en.md) Requirements, setup and privacy.
+- [Latest release](https://github.com/joaopdalferth/ei-sky/releases/latest) EiSky-Setup-x64.exe and SHA256SUMS.txt.
+- [Verification](https://github.com/joaopdalferth/ei-sky/blob/main/docs/verification.md) Troubleshooting and removal.
+
+## Source
+
+- [Build and test](https://github.com/joaopdalferth/ei-sky/blob/main/docs/build.md) C#, .NET 10, NAudio and sherpa-onnx.
+- [License](https://github.com/joaopdalferth/ei-sky/blob/main/LICENSE) MIT for project code.

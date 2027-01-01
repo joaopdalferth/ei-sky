@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.onnx binary
+*.jpg binary
+*.ico binary
+*.png binary
+*.iss text eol=crlf
+*.ps1 text eol=crlf
+src/EiSky/model/tokens.txt -text
+src/EiSky/model/ei-sky.txt -text

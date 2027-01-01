@@ -1,0 +1,15 @@
+/artifacts/
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+*.pfx
+*.snk
+*.key
+.env*
+*.log
+*.wav
+*.exe
+*.dll
+*.zip
