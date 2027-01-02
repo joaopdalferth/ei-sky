@@ -4,6 +4,8 @@
 
 Skydive must already be available in the Windows ChatGPT app. Ei Sky detects the wake phrase on the PC. Skydive is a separate online service that can transmit audio and screen content. Administrator consent is required for the narrow voice button helper. This project is not an OpenAI product.
 
+Use the tray menu to choose the local detection microphone. A disconnected selection does not switch silently to a different input. The optional Windows sign-in task starts the detector without elevation. If Skydive prompts for setup, finish the steps in Skydive. Ei Sky does not change shortcuts or grant permissions.
+
 ## Installation
 
 - [Português](https://github.com/joaopdalferth/ei-sky/blob/main/README.md) Guia de instalação e uso.

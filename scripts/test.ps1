@@ -5,6 +5,7 @@ Set-StrictMode -Version Latest
 $root=Split-Path -Parent $PSScriptRoot
 Push-Location -LiteralPath $root
 try {
+    & (Join-Path $PSScriptRoot 'test-startup.ps1')
     $folder=(Resolve-Path -LiteralPath 'artifacts\app').Path
     foreach($file in @('EiSky.exe','Helper\EiSkyBotao.exe','Helper\Logon.exe','NAudio.Core.dll','NAudio.Wasapi.dll','sherpa-onnx.dll','sherpa-onnx-c-api.dll','onnxruntime.dll','coreclr.dll','PresentationFramework.dll','sky.ico','pause.ico')){
         if(-not (Test-Path -LiteralPath "$folder\$file" -PathType Leaf)){throw "Missing $file"}

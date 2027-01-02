@@ -12,7 +12,7 @@ using System.Reflection;
 
 [assembly: AssemblyTitle("Ei Sky • Controle do microfone do Skydive")]
 [assembly: AssemblyDescription("Ativa somente a voz na barra do Skydive a pedido do Ei Sky")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
 class EiSkyBotao
 {
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();

@@ -20,12 +20,15 @@ The installer is unsigned. Windows may show an unknown publisher warning. [Check
 
 ## What listens and when
 
-Ei Sky checks the default microphone for the wake phrase on your PC. It does not save audio files, transcribe conversations or require an API key. Another person, a similar phrase or a video can trigger it.
+Ei Sky checks the selected microphone for the wake phrase on your PC. It does not save audio files, transcribe conversations or require an API key. Another person, a similar phrase or a video can trigger it.
 
 Once Skydive starts listening, audio and screen content may be sent to OpenAI. Listening can count against your usage limits. **Mute Skydive itself when you finish.** [Official Skydive guide](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows)
 
 | Goal | Action |
 | --- | --- |
+| Choose a microphone | Right-click the blue Ei Sky tray icon and open **Microphone**. Pick an input or **Windows default**. Ei Sky remembers your choice without changing the input in Skydive or other apps. |
+| Start with Windows | Select the sign-in option in the installer. The **Ei Sky - Start at sign-in** task starts the detector five seconds after sign-in. You can disable it in Task Scheduler. |
+| Stuck on “Set Up Skydive” | If you see “Click to show Skydive”, click the Skydive taskbar icon. If Ctrl + Space is unavailable, pick a different shortcut in Skydive settings. |
 | Pause or resume detection | Double-click the blue microphone in the system tray. The icon turns gray when paused. |
 | Test the phrase without opening Skydive | Right-click the tray icon and select **Test the phrase without opening Skydive**. Uncheck it after the test. |
 | The bar opens but the mic stays off | Confirm manual voice works, keep the bar focused and check **Ei Sky - Skydive voice button** in Task Scheduler. |

@@ -1,11 +1,11 @@
 ﻿[Setup]
 AppId={{7379D22C-5F9F-43BA-830C-66C36D90FE01}
 AppName=Ei Sky
-AppVersion=1.0.0
+AppVersion=1.0.1
 AppPublisher=joaopdalferth
 AppPublisherURL=https://github.com/joaopdalferth/ei-sky
 AppSupportURL=https://github.com/joaopdalferth/ei-sky/issues
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=1.0.1.0
 VersionInfoCompany=joaopdalferth
 VersionInfoDescription=Ei Sky for Windows
 DefaultDirName={autopf}\Ei Sky
@@ -39,12 +39,12 @@ en.Startup=Start Ei Sky and Skydive when I sign in
 ptbr.Startup=Iniciar Ei Sky e Skydive quando eu entrar no Windows
 en.Launch=Start Ei Sky now
 ptbr.Launch=Iniciar o Ei Sky agora
-en.Disclosure=Use your own administrator account. This installs a local wake phrase detector and an elevated sign-in helper for the Skydive microphone button. The detector uses your default microphone. Once activated, Skydive can share audio and screen content with OpenAI. Complete Skydive setup in ChatGPT before your first test.
-ptbr.Disclosure=Use sua própria conta de administrador. A instalação inclui um detector local de voz e um auxiliar com privilégios elevados para acionar o botão de voz do Skydive no login. O detector usa o microfone padrão. Após a ativação, o Skydive pode compartilhar áudio e tela com a OpenAI. Configure o Skydive no ChatGPT antes do primeiro teste.
+en.Disclosure=Use your own administrator account. This installs a local wake phrase detector and an elevated sign-in helper for the Skydive microphone button. Choose a microphone from the tray menu. The initial setting is Windows default. Once activated, Skydive can share audio and screen content with OpenAI. Complete Skydive setup in ChatGPT before your first test.
+ptbr.Disclosure=Use sua própria conta de administrador. A instalação inclui um detector local de voz e um auxiliar com privilégios elevados para acionar o botão de voz do Skydive no login. Escolha o microfone no menu da bandeja. A opção inicial é o padrão do Windows. Após a ativação, o Skydive pode compartilhar áudio e tela com a OpenAI. Configure o Skydive no ChatGPT antes do primeiro teste.
 en.BadFolder=Use the default Program Files location. If an earlier version is installed, uninstall it first.
 ptbr.BadFolder=Use a pasta padrão de Arquivos de Programas. Se já houver uma versão instalada, desinstale-a primeiro.
-en.TaskError=Windows could not configure the voice helper. Use the same administrator account you signed in with. Code %1.
-ptbr.TaskError=O Windows não conseguiu configurar o auxiliar de voz. Use a mesma conta de administrador com que entrou no Windows. Código %1.
+en.TaskError=Windows could not configure the sign-in tasks. Use the same administrator account you signed in with. Code %1.
+ptbr.TaskError=O Windows não conseguiu configurar as tarefas de início de sessão. Use a mesma conta de administrador com que entrou no Windows. Código %1.
 
 [Tasks]
 Name: "startup"; Description: "{cm:Startup}"; GroupDescription: "Ei Sky"
@@ -57,7 +57,6 @@ Source: "..\docs\THIRD_PARTY.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{userprograms}\Ei Sky"; Filename: "{app}\EiSky.exe"; WorkingDir: "{app}"
-Name: "{userstartup}\Ei Sky"; Filename: "{app}\EiSky.exe"; Parameters: "--login"; WorkingDir: "{app}"; Tasks: startup
 
 [Run]
 Filename: "{app}\EiSky.exe"; WorkingDir: "{app}"; Description: "{cm:Launch}"; Flags: postinstall nowait skipifsilent runasoriginaluser
@@ -91,7 +90,11 @@ end;
 
 procedure CurStepChanged(Step: TSetupStep);
 begin
-  if Step = ssPostInstall then ConfigureHelper('--install');
+  if Step = ssPostInstall then
+  begin
+    if WizardIsTaskSelected('startup') then ConfigureHelper('--install-login')
+    else ConfigureHelper('--install');
+  end;
 end;
 
 procedure CurUninstallStepChanged(Step: TUninstallStep);

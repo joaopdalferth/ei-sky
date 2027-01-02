@@ -134,8 +134,8 @@ static class Skydive
         foreach(var p in Process.GetProcessesByName("Skydive")) using(p) sb.AppendLine($"{p.Id} {Identity(p.Id)}");
         sb.AppendLine($"PID={pid} desbloqueado={Unlocked()} micSkydive={UsingMic(pid)}");
         using (var mm=new MMDeviceEnumerator())
-        using (var def=mm.GetDefaultAudioEndpoint(DataFlow.Capture,Role.Console))
-        { sb.AppendLine($"Entrada padrão={def.FriendlyName}, mudo={def.AudioEndpointVolume.Mute}"); }
+        using (var def=Microphones.Resolve(mm,Microphones.Load()))
+        { sb.AppendLine(def==null ? "Entrada indisponível" : $"Entrada Ei Sky={def.FriendlyName}, mudo={def.AudioEndpointVolume.Mute}"); }
         if (LauncherFocused(pid))sb.AppendLine("Sondagem do botão sem ativar: "+AskHelper(true));
         foreach(var h in Windows(pid,true))
         {
@@ -156,9 +156,27 @@ static class Skydive
     public static void Launch()
     {
         if(!Unlocked()) return;
+        // Reuse the verified ChatGPT package even when Skydive is already running.
+        // The AppsFolder shortcut may leave the existing bar in the background.
+        using var self=Process.GetCurrentProcess();
+        var processes=Process.GetProcessesByName("ChatGPT");
+        try {
+            foreach(var proc in processes)
+            try {
+                if(proc.SessionId!=self.SessionId)continue;
+                var (path,family)=Identity(proc.Id);
+                if(family!="OpenAI.Codex_2p2nqsd0c76g0" ||
+                   !path.Contains(@"\WindowsApps\OpenAI.Codex_",StringComparison.OrdinalIgnoreCase) ||
+                   !path.EndsWith(@"__2p2nqsd0c76g0\app\ChatGPT.exe",StringComparison.OrdinalIgnoreCase))continue;
+                if(!Unlocked())return;
+                using var app=Process.Start(new ProcessStartInfo(path,"--open-skydive"){UseShellExecute=false});
+                if(app!=null)return;
+            } catch(InvalidOperationException) {} catch(System.ComponentModel.Win32Exception) { break; }
+        } finally { foreach(var proc in processes)proc.Dispose(); }
+        if(!Unlocked())return;
         using var start=Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"),AppId){ UseShellExecute=false });
     }
-
+    public static bool SetupVisible() => Windows(Pid()).Any(IsSetup);
     static AutomationElement? Mic(int pid)
     {
         foreach(var h in Windows(pid,true))
@@ -187,9 +205,9 @@ static class Skydive
         if(!Unlocked())return "Sessão bloqueada";
         int pid=Pid();
         if(UsingMic(pid))return "O Skydive já está ouvindo";
-        if(Windows(pid).Any(IsSetup)) return "Conclua a configuração no Skydive";
-        var mic=Mic(pid);
-        if(mic==null && !LauncherFocused(pid)) Launch();
+        // Request the normal launcher, never invoke a setup or permission control.
+        if(!LauncherFocused(pid)) Launch();
+        AutomationElement? mic;
         var start=Stopwatch.StartNew();
         byte reply=0;
         while(start.Elapsed.TotalSeconds<12 && Unlocked())
@@ -199,7 +217,10 @@ static class Skydive
             pid=Pid();
             if(pid==0)continue;
             if(UsingMic(pid))return "O Skydive está ouvindo";
-            if(Windows(pid).Any(IsSetup)) return "Conclua a configuração no Skydive";
+            if(Windows(pid).Any(IsSetup)) {
+                if(start.ElapsedMilliseconds<2200)continue;
+                return "Conclua a configuração no Skydive";
+            }
             mic=Mic(pid);
             if(mic!=null && LauncherFocused(pid))
             {
@@ -215,6 +236,7 @@ static class Skydive
                     if(preview)return "Botão de voz disponível";
                     if(!Unlocked() || UsingMic(pid) || !LauncherFocused(pid) || cancel?.Invoke()==true)return "Ativação dispensada";
                     ((InvokePattern)pattern).Invoke();
+                    reply=2;
                     break;
                 }
             }
@@ -231,6 +253,7 @@ static class Skydive
                 break;
             }
         }
+        if(reply==0)return "Não foi possível abrir o Skydive";
         for(int n=0;n<24 && Unlocked();n++)
         {
             if(UsingMic(pid))return "O Skydive está ouvindo";

@@ -76,7 +76,7 @@ sealed class Tray : ApplicationContext
     readonly Listener listener=new();
     readonly Control ui=new();
     readonly ToolStripMenuItem state=new("Iniciando…"){Enabled=false};
-    readonly ToolStripMenuItem input=new("Microfone padrão"){Enabled=false};
+    readonly ToolStripMenuItem input=new("Microfone padrão");
     readonly ToolStripMenuItem pause=new("Pausar escuta local");
     readonly ToolStripMenuItem test=new("Testar frase sem abrir o Skydive"){CheckOnClick=true};
     readonly Task worker;
@@ -115,31 +115,68 @@ sealed class Tray : ApplicationContext
         icon.ContextMenuStrip=menu;
         icon.Visible=true;
         icon.DoubleClick+=(_,_)=>pause.PerformClick();
-        menu.Opening+=(_,_)=>{input.Text=listener.CurrentDevice.Length==0?Ui.Label("Microfone padrão","Default microphone"):listener.CurrentDevice;};
+        menu.Opening+=(_,_)=>Microphones.Populate(input, listener, Notify);
         listener.OnState=(s,notify)=> {
             if(listener.Done || ui.IsDisposed)return;
             try {ui.BeginInvoke(()=>Display(s,notify));}catch(InvalidOperationException){}
         };
-        if(login)Task.Run(()=>{
-            for(int n=0;n<40 && !listener.Done;n++)
-            {
-                try {
-                    if(Skydive.Pid()!=0)return;
-                    if(Skydive.Unlocked()){
-                        Skydive.Launch();
-                        Thread.Sleep(8000);
-                        if(Skydive.Pid()!=0)return;
-                        Skydive.Launch();
-                        return;
-                    }
-                } catch {}
-                Thread.Sleep(750);
-            }
-        });
+        if(login)Task.Run(StartAtLogin);
         worker=Task.Run(()=>{
             try{ listener.Run(); }
             catch(Exception ex){ listener.Report("Erro ao iniciar a escuta ("+ex.GetType().Name+")",true); }
         });
+    }
+    async Task StartAtLogin()
+    {
+        void Log(string message, bool reset=false)
+        {
+            try {
+                Directory.CreateDirectory(Folder);
+                var file=Path.Combine(Folder,"login.txt");
+                var line=$"{DateTime.Now:yyyy-MM-dd HH:mm:ss} | {message}{Environment.NewLine}";
+                if(reset)File.WriteAllText(file,line);
+                else File.AppendAllText(file,line);
+            } catch(IOException) {} catch(UnauthorizedAccessException) {}
+        }
+        void Alert(string message)
+        {
+            Log(message);
+            try { ui.BeginInvoke(()=>{if(!listener.Done)Notify(message);}); }
+            catch(InvalidOperationException) {}
+        }
+        bool Cancelled() => listener.Done || listener.Paused || listener.Preview;
+        var startup=new Startup();
+        Log(Ui.Label("Ei Sky iniciado","Ei Sky started"),true);
+        while(!Cancelled())
+        {
+            bool unlocked=Skydive.Unlocked();
+            int pid=unlocked ? Skydive.Pid() : 0;
+            bool setup=pid!=0 && Skydive.SetupVisible();
+            var step=startup.Tick(Cancelled(),unlocked,pid!=0,setup);
+            switch(step)
+            {
+                case Startup.Step.Ready:
+                    Log(Ui.Label("Skydive aberto","Skydive is running")); return;
+                case Startup.Step.Setup:
+                    Alert(Ui.Label("Conclua a configuração no Skydive. Se o atalho estiver ocupado, use o ícone do Skydive na barra de tarefas.",
+                        "Finish setting up Skydive. If the shortcut is unavailable, use its taskbar icon.")); return;
+                case Startup.Step.Failed:
+                    Alert(Ui.Label("O Skydive não abriu. Confira o ChatGPT e diga Ei Sky para tentar novamente.",
+                        "Skydive did not open. Check ChatGPT and say Hey Sky to try again.")); return;
+                case Startup.Step.Stop: return;
+                case Startup.Step.Show:
+                case Startup.Step.Launch:
+                    try {
+                        if(Cancelled())return;
+                        if(step==Startup.Step.Show && (!Skydive.SetupVisible() || Skydive.UsingMic(pid)))return;
+                        Log(step==Startup.Step.Show ? Ui.Label("Solicitando a barra","Requesting the bar") :
+                            Ui.Label("Abrindo o Skydive","Opening Skydive"));
+                        Skydive.Launch();
+                    } catch(Exception ex) { Log(ex.GetType().Name); }
+                    break;
+            }
+            await Task.Delay(1000);
+        }
     }
     void Display(string s,bool notify)
     {

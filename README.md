@@ -22,12 +22,15 @@ O instalador ainda não tem assinatura digital. O Windows pode exibir um aviso d
 
 ## O que fica ouvindo
 
-O Ei Sky usa o microfone padrão para reconhecer a frase no próprio PC. Ele não grava arquivos de áudio, não transcreve conversas e não precisa de chave de API. Outra pessoa, uma frase parecida ou o som de um vídeo também podem ativá-lo.
+O Ei Sky usa o microfone escolhido para reconhecer a frase no próprio PC. Ele não grava arquivos de áudio, não transcreve conversas e não precisa de chave de API. Outra pessoa, uma frase parecida ou o som de um vídeo também podem ativá-lo.
 
 Quando o Skydive começa a ouvir, o áudio e o conteúdo da tela podem ser enviados à OpenAI. A escuta pode consumir a franquia do plano. **Silencie o microfone no próprio Skydive quando terminar.** [Guia oficial do Skydive](https://help.openai.com/pt-br/articles/20001745-using-skydive-on-mac-and-windows)
 
 | Quero… | Como fazer |
 | --- | --- |
+| Escolher o microfone | Clique com o botão direito no ícone azul do Ei Sky e abra **Microfone**. Escolha uma entrada ou **Padrão do Windows**. O Ei Sky lembra sua escolha sem mudar a entrada do Skydive ou de outros apps. |
+| Iniciar com o Windows | Marque a opção no instalador. A tarefa **Ei Sky - Start at sign-in** chama o detector cinco segundos após o login. É possível desativá-la no Agendador de Tarefas. |
+| Se aparecer “Set Up Skydive” | Se a tela disser “Click to show Skydive”, clique no ícone do Skydive na barra de tarefas. Se Ctrl + Espaço estiver ocupado, escolha outro atalho nas configurações do Skydive. |
 | Pausar ou retomar o detector | Dê dois cliques no microfone azul perto do relógio. O ícone fica cinza durante a pausa. |
 | Testar a frase sem abrir o Skydive | Clique com o botão direito no ícone e marque **Testar frase sem abrir o Skydive**. Desmarque depois. |
 | Resolver o caso em que a barra abre sem ouvir | Confira se a voz funciona manualmente. Mantenha a barra em primeiro plano e confira a tarefa **Ei Sky - Skydive voice button** no Agendador de Tarefas. |

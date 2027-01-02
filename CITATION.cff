@@ -6,8 +6,8 @@ authors:
   - name: "joaopdalferth"
     website: "https://github.com/joaopdalferth"
 repository-code: "https://github.com/joaopdalferth/ei-sky"
-version: "1.0.0"
-date-released: 2027-01-01
+version: "1.0.1"
+date-released: 2027-01-02
 license: MIT
 keywords:
   - wake word
